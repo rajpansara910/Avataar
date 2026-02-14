@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AVATAAR JOBWORK PRO - OFFLINE</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <style>
+    :root { 
+        --primary: #4f46e5; --secondary: #7c3aed; --success: #10b981; 
+        --warning: #f59e0b; --danger: #ef4444; --bg: #f1f5f9; --card-bg: #ffffff; 
+    }
+    body { font-family: 'Segoe UI', Roboto, sans-serif; background: var(--bg); margin: 0; padding: 15px; color: #1e293b; }
+    .header { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; padding: 20px; border-radius: 20px; text-align: center; box-shadow: 0 10px 30px rgba(79, 70, 229, 0.2); margin-bottom: 20px; }
+    .header h2 { margin: 0; font-size: 1.5rem; letter-spacing: 2px; }
+    .card { background: var(--card-bg); padding: 18px; border-radius: 18px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 20px; border: 1px solid #e2e8f0; }
+    h3 { margin: 0 0 12px 0; font-size: 1rem; color: var(--primary); display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #f1f5f9; padding-bottom: 8px;}
+    .stock-card { background: linear-gradient(to right, #ffffff, #f0fdf4); border-left: 5px solid var(--success); cursor: pointer; }
+    select, input { width: 100%; padding: 12px; margin: 8px 0; border: 1.5px solid #cbd5e1; border-radius: 12px; font-size: 14px; }
+    .btn { width: 100%; padding: 14px; border: none; border-radius: 12px; color: white; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .btn-issue { background: var(--primary); }
+    .btn-receive { background: var(--success); }
+    .btn-pay { background: var(--warning); }
+    .status-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+    .status-item { background: #f8fafc; padding: 15px; border-radius: 15px; text-align: center; border: 1px solid #e2e8f0; }
+    .status-item b { display: block; font-size: 20px; margin-top: 5px; }
+    .monthly-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 15px; background: #f8fafc; padding: 12px; border-radius: 12px; text-align: center; border: 1px solid #e2e8f0; }
+    .summary-box { background: #fdfdfd; border-radius: 15px; padding: 15px; display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 10px; border: 1px dashed #cbd5e1; cursor: pointer; }
+    .table-container { max-height: 280px; overflow-y: auto; border-radius: 12px; margin-top: 15px; border: 1px solid #e2e8f0; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { background: #f8fafc; padding: 12px; text-align: left; border-bottom: 2px solid #e2e8f0; position: sticky; top: 0; }
+    td { padding: 12px; border-bottom: 1px solid #f1f5f9; }
+    .tabs { display: flex; gap: 10px; margin-bottom: 15px; background: #e2e8f0; padding: 6px; border-radius: 14px; }
+    .tab-btn { flex: 1; padding: 10px; border-radius: 10px; border: none; cursor: pointer; }
+    .tab-btn.active { background: white; color: var(--primary); }
+    .action-btns { display: flex; gap: 5px; }
+    .del-btn { color: var(--danger); background: #fee2e2; border-radius: 6px; padding: 5px 8px; border: none; cursor: pointer; }
+    .print-btn { color: var(--primary); background: #e0e7ff; border-radius: 6px; padding: 5px 8px; border: none; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+<div class="header"><h2>AVATAAR DIAMOND PRO</h2></div>
+
+<div class="card">
+  <h3><i class="fas fa-user-friends"></i> PARTY / KARIGAR SELECTION</h3>
+  <div style="display: flex; gap: 10px; align-items: center;">
+    <select id="pName" onchange="loadAll(this.value)" style="flex:2; margin:0;"></select>
+    <input type="text" id="newParty" placeholder="Enter New Name" style="flex:1; margin:0;">
+    <button onclick="addNewParty()" style="padding:12px 20px; border-radius:12px; background:var(--success); color:white; border:none; cursor:pointer;"><i class="fas fa-plus"></i></button>
+  </div>
+</div>
+
+<div class="card stock-card" ondblclick="showPendingPopup()" title="Double Click for Details">
+    <h3><i class="fas fa-cubes"></i> PARTY PENDING STOCK</h3>
+    <div class="status-grid">
+      <div class="status-item"><small>PENDING PCS</small><b id="stPcs">0</b></div>
+      <div class="status-item"><small>PENDING CTS</small><b id="stCts">0.00</b></div>
+    </div>
+</div>
+
+<div class="card">
+  <h3><i class="fas fa-wallet"></i> FINANCIAL REPORT</h3>
+  <div style="display: flex; gap: 8px;">
+    <select id="fYear" onchange="loadReport()"></select>
+    <select id="fMonth" onchange="loadReport()"></select>
+  </div>
+  <div class="monthly-stats">
+    <div><small>MONTH ISSUE</small><br><b><span id="mIssuePcs">0</span> / <span id="mIssueCts">0.00</span></b></div>
+    <div><small>MONTH REC</small><br><b><span id="mRecPcs">0</span> / <span id="mRecCts">0.00</span></b></div>
+    <div><small>MONTH DMG</small><br><b style="color:red;"><span id="mDmgPcs">0</span> / <span id="mDmgCts">0.00</span></b></div>
+  </div>
+  <div class="summary-box" ondblclick="showEarningsDetail()">
+    <div><small>MONTHLY EARNED</small><br><b id="rEarn" style="color:var(--success)">₹0</b></div>
+    <div style="text-align:right;"><small>MONTHLY PAID</small><br><b id="rPaid" style="color:var(--danger)">₹0</b></div>
+    <div style="grid-column: span 2; border-top: 1px solid #e2e8f0; padding-top: 10px; text-align: center;">
+      <small>TOTAL BALANCE TO PAY (Double Click for Detail)</small><br><b id="rBal" style="font-size:24px; color: var(--primary);">₹0</b>
+    </div>
+  </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+  <div class="card">
+    <h3><i class="fas fa-arrow-up"></i> ISSUE MATERIAL</h3>
+    <input type="date" id="iDate">
+    <input type="text" id="iItem" placeholder="Kapan Name / Batch">
+    <div style="display: flex; gap: 5px;">
+        <input type="number" id="iPcs" placeholder="Pcs">
+        <input type="number" id="iCts" placeholder="Cts">
+    </div>
+    <div style="display: flex; gap: 5px;">
+        <input type="number" id="ratePcs" placeholder="Rate/Pcs">
+        <input type="number" id="rateCts" placeholder="Rate/Cts">
+    </div>
+    <button class="btn btn-issue" onclick="saveData('ISSUE')">SUBMIT ISSUE</button>
+  </div>
+  
+  <div class="card">
+    <h3><i class="fas fa-arrow-down"></i> RECEIVE MATERIAL</h3>
+    <input type="date" id="rDate">
+    <select id="rItemSelect" onchange="fillPendingDetails(this.value)">
+        <option value="">-- Select Pending Item --</option>
+    </select>
+    <div style="display: flex; gap: 5px;">
+        <input type="number" id="rPcs" placeholder="Rec Pcs" oninput="calcNetRec()">
+        <input type="number" id="rCts" placeholder="Rec Cts" oninput="calcNetRec()">
+    </div>
+    <div style="display: flex; gap: 5px;">
+        <input type="number" id="dPcs" placeholder="Dmg Pcs" oninput="calcNetRec()">
+        <input type="number" id="dCts" placeholder="Dmg Cts" oninput="calcNetRec()">
+    </div>
+    <button class="btn btn-receive" onclick="saveData('REC')" style="margin-top: 10px;">SUBMIT RECEIVE</button>
+  </div>
+</div>
+
+<div class="card">
+  <h3><i class="fas fa-money-bill-wave"></i> CASH PAYMENT</h3>
+  <div style="display:flex; gap:12px;">
+    <input type="number" id="payAmt" placeholder="Enter Amount ₹" style="margin:0;">
+    <button class="btn btn-pay" style="width:150px; margin:0;" onclick="saveData('PAY')">PAY NOW</button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="tabs">
+    <button id="ti" class="tab-btn active" onclick="tab('issue')">Issues History</button>
+    <button id="tr" class="tab-btn" onclick="tab('receive')">Receives History</button>
+  </div>
+  <div id="boxIssue" class="table-container">
+    <table>
+        <thead><tr><th>Date</th><th>Item</th><th>Pcs/Cts</th><th>Action</th></tr></thead>
+        <tbody id="bodyI"></tbody>
+    </table>
+  </div>
+  <div id="boxReceive" class="table-container" style="display:none;">
+    <table>
+        <thead><tr><th>Date</th><th>Ref ID</th><th>Pcs (R/D)</th><th>Cts (R/D)</th><th>Action</th></tr></thead>
+        <tbody id="bodyR"></tbody>
+    </table>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
